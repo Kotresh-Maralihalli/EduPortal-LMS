@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!--
+  login.html — Login & Sign Up page for EduPortal LMS
+  Uses Firebase Authentication via login.js
+
+  FEATURES:
+  - Email format validation
+  - Firebase email verification
+  - Teacher secret code protection
+  - Role-based login
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — EduPortal LMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- ── Left branding panel (visible on desktop) ── -->
+  <div class="login-brand">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:48px">
+        <div class="logo-icon" style="width:42px;height:42px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px">📚</div>
+        <div>
+          <div style="font-size:1.1rem;font-weight:700">EduPortal LMS</div>
+          <div style="font-size:0.75rem;opacity:0.7">College Learning Management System</div>
+        </div>
+      </div>
+      <h1>Your Gateway to<br><span>Academic Excellence</span></h1>
+      <p>Access study notes, question papers, syllabus, and notices — all in one place.</p>
+      <div class="brand-features">
+        <div class="brand-feature">BCA, BSc, BCom, MSc, MCom programs</div>
+        <div class="brand-feature">Download study notes &amp; question papers as PDF</div>
+        <div class="brand-feature">Teachers upload PDFs via Google Drive links</div>
+        <div class="brand-feature">Live notice board with announcements</div>
+        <div class="brand-feature">Filter content by course and semester</div>
+      </div>
+    </div>
+    <div style="font-size:0.8rem;opacity:0.6">© 2026 EduPortal LMS. All rights reserved.</div>
+  </div>
+
+  <!-- ── Right panel: Login / Sign Up card ── -->
+  <div class="login-form-panel">
+    <div class="login-card">
+
+      <!-- Mobile logo (shown only on small screens) -->
+      <div class="mobile-logo">
+        <div class="logo-icon">📚</div>
+        <span>EduPortal LMS</span>
+      </div>
+
+      <!-- Sign In / Sign Up switcher -->
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="modeLoginBtn">🔑 Sign In</button>
+        <button class="mode-btn"        id="modeSignupBtn">✨ Sign Up</button>
+      </div>
+
+      <!-- Error and success messages (shown by JS) -->
+      <div class="error-box"   id="errorBox"></div>
+      <div class="success-box" id="successBox"></div>
+
+      <!-- ═════════════ SIGN IN FORM ═════════════ -->
+      <div id="loginSection">
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to continue to your dashboard</p>
+
+        <!-- Role toggle: Student or Teacher -->
+        <div class="role-toggle" style="margin-top:16px">
+          <button class="role-btn active" id="studentBtn">🎓 Student</button>
+          <button class="role-btn"        id="teacherBtn">🏫 Teacher</button>
+        </div>
+
+        <form id="loginForm" style="margin-top:20px">
+          <div class="form-group">
+            <label class="form-label" for="username">Email Address</label>
+            <input class="form-input" type="email" id="username"
+              placeholder="Enter your email" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="pw-wrap">
+              <input class="form-input" type="password" id="password"
+                placeholder="Enter password" autocomplete="current-password" required />
+              <button type="button" class="pw-toggle" id="pwToggle">👁</button>
+            </div>
+          </div>
+
+          <!-- Teacher Secret Code field — shown only when Teacher role is selected -->
+          <div class="form-group" id="loginTeacherCodeGroup" style="display:none">
+            <label class="form-label" for="loginTeacherCode">🔐 Teacher Secret Code</label>
+            <input class="form-input" type="password" id="loginTeacherCode"
+              placeholder="Enter teacher secret code" />
+            <div style="font-size:0.78rem;color:var(--text3);margin-top:6px">
+              🔒 Required for teacher accounts only
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">Sign In</button>
+        </form>
+
+        <p style="text-align:center;margin-top:18px;font-size:0.85rem;color:var(--text3)">
+          New here?
+          <button id="goToSignupLink" style="background:none;color:var(--primary);font-size:0.85rem;cursor:pointer;text-decoration:underline">
+            Create a free account
+          </button>
+        </p>
+      </div>
+
+      <!-- ═════════════ SIGN UP FORM ═════════════ -->
+      <div id="signupSection" style="display:none">
+        <h2>Create Account</h2>
+        <p class="subtitle">Fill in your details to get started</p>
+
+        <!-- Role selector for signup: Student or Teacher -->
+        <div class="role-toggle" style="margin-top:16px">
+          <button type="button" class="role-btn active" id="signupStudentBtn">🎓 Student</button>
+          <button type="button" class="role-btn"        id="signupTeacherBtn">🏫 Teacher</button>
+        </div>
+
+        <form id="signupForm" style="margin-top:20px">
+          <div class="form-group">
+            <label class="form-label" for="signupName">Full Name</label>
+            <input class="form-input" type="text" id="signupName"
+              placeholder="e.g. Rahul Sharma" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signupUsername">Email Address</label>
+            <input class="form-input" type="email" id="signupUsername"
+              placeholder="Enter your email" autocomplete="email" required />
+          </div>
+
+          <!-- Course selection — includes all courses + MSc + MCom -->
+          <div class="form-group">
+            <label class="form-label" for="signupCourse">Course Enrolled</label>
+            <select class="form-input" id="signupCourse">
+              <option value="">-- Select your course --</option>
+              <option value="BCA">BCA — Bachelor of Computer Applications</option>
+              <option value="BSc">BSc — Bachelor of Science</option>
+              <option value="BCom">BCom — Bachelor of Commerce</option>
+              <option value="BBA">BBA — Bachelor of Business Administration</option>
+              <option value="BA">BA — Bachelor of Arts</option>
+              <option value="MSc">MSc — Master of Science</option>
+              <option value="MCom">MCom — Master of Commerce</option>
+            </select>
+          </div>
+
+          <!-- Teacher Secret Code — shown only when Teacher role is selected during signup -->
+          <div class="form-group" id="signupTeacherCodeGroup" style="display:none">
+            <label class="form-label" for="signupTeacherCode">🔐 Teacher Secret Code</label>
+            <input class="form-input" type="password" id="signupTeacherCode"
+              placeholder="Enter teacher secret code" />
+            <div style="font-size:0.78rem;color:var(--text3);margin-top:6px">
+              🔒 Required to create a teacher account
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signupPassword">Password</label>
+            <div class="pw-wrap">
+              <input class="form-input" type="password" id="signupPassword"
+                placeholder="Create a password (min 6 chars)" autocomplete="new-password" required />
+              <button type="button" class="pw-toggle" id="signupPwToggle">👁</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signupConfirm">Confirm Password</label>
+            <div class="pw-wrap">
+              <input class="form-input" type="password" id="signupConfirm"
+                placeholder="Re-enter your password" autocomplete="new-password" required />
+              <button type="button" class="pw-toggle" id="signupConfirmToggle">👁</button>
+            </div>
+          </div>
+
+          <!-- Password strength bar -->
+          <div style="margin-bottom:16px">
+            <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden">
+              <div id="strengthBar" style="height:100%;width:0%;border-radius:99px;transition:all 0.3s"></div>
+            </div>
+            <div id="strengthLabel" style="font-size:0.72rem;color:var(--text3);margin-top:5px"></div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="signupBtn">Create Account</button>
+        </form>
+
+        <p style="text-align:center;margin-top:18px;font-size:0.85rem;color:var(--text3)">
+          Already have an account?
+          <button id="goToLoginLink" style="background:none;color:var(--primary);font-size:0.85rem;cursor:pointer;text-decoration:underline">
+            Sign in here
+          </button>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!--
+  IMPORTANT: type="module" is required for Firebase ES module imports.
+  This means the files must be served via a server (not opened as file://).
+-->
+<script type="module" src="js/login.js"></script>
+</body>
+</html>
