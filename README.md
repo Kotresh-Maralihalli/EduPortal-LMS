@@ -35,10 +35,6 @@ Or just visit the live demo link above.
 | Student | View and download notes, question papers, syllabus and notices |
 | Teacher | Upload study material links and post notices |
 
-## 📸 Screenshots
-
-_Add screenshots of your project here._
-
 ## 👨‍💻 Author
 
 **Kotresh Maralihalli**
