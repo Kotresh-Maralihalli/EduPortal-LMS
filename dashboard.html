@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!--
+  dashboard.html — Course selection dashboard for students.
+  Auth guard uses Firebase. Shows all course cards including MSc & MCom.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — EduPortal LMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📚</div>
+      <div>
+        <div class="logo-text">EduPortal</div>
+        <div class="logo-sub">LMS</div>
+      </div>
+      <button class="sidebar-close-btn" id="sidebarClose">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="window.location.href='student.html'">
+        <span class="nav-icon">📂</span> Study Materials
+      </div>
+      <!-- Teacher link (only shown to teacher/admin users by JS) -->
+      <div class="nav-item" id="teacherNavItem" style="display:none" onclick="window.location.href='teacher.html'">
+        <span class="nav-icon">🏫</span> Teacher Panel
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="user-name" id="userName">Loading…</div>
+          <div class="user-role" id="userRole">student</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════ MAIN CONTENT ══════════ -->
+  <div class="main-content">
+    <div class="topbar">
+      <button class="hamburger-btn" id="menuBtn">☰</button>
+      <div>
+        <div class="topbar-title">Dashboard</div>
+        <div class="topbar-sub">Welcome to EduPortal LMS</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="page-header">
+        <h2>Welcome back, <span id="welcomeName">Student</span>! 👋</h2>
+        <p>Browse study materials by course, or go to Study Materials to search and filter all uploaded PDFs.</p>
+
+        <!-- Quick stats -->
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">🎓 Courses</div><div class="stat-value">7</div></div>
+          <div class="stat-card"><div class="stat-label">📝 Notes</div><div class="stat-value">PDF</div></div>
+          <div class="stat-card"><div class="stat-label">📄 Papers</div><div class="stat-value">PDF</div></div>
+          <div class="stat-card"><div class="stat-label">📢 Notices</div><div class="stat-value">Live</div></div>
+        </div>
+      </div>
+
+      <div class="content-inner">
+
+        <!-- Quick links -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px">
+          <a href="student.html" class="quick-link-btn">
+            📂 Browse All Study Materials
+          </a>
+          <a href="student.html#notices" class="quick-link-btn" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:#f59e0b">
+            📢 View Notice Board
+          </a>
+        </div>
+
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px">Available Courses</h3>
+        <p style="color:var(--text2);font-size:0.875rem;margin-bottom:20px">
+          Click any course to filter study materials for that course.
+        </p>
+
+        <!-- Course cards grid — all 7 courses including MSc & MCom -->
+        <div class="course-grid">
+
+          <div class="course-card" onclick="window.location.href='student.html?course=BCA'">
+            <div class="course-card-header" style="background:linear-gradient(135deg,#2563eb,#06b6d4)">
+              <div><div class="course-code">BCA</div><div class="course-duration">3 Years · 6 Semesters</div></div>
+              <span style="font-size:36px;opacity:0.5">💻</span>
+            </div>
+            <div class="course-card-body">
+              <div class="course-name">Bachelor of Computer Applications</div>
+              <div class="course-desc">Programming, databases, networking, web development, and software engineering.</div>
+              <div class="course-tags"><span class="tag">Programming</span><span class="tag">DBMS</span><span class="tag">Networking</span></div>
+              <div class="course-card-footer"><div class="card-meta"><span>📝 Notes</span><span>📄 Papers</span><span>📋 Syllabus</span></div><span style="color:var(--text3)">→</span></div>
+            </div>
+          </div>
+
+          <div class="course-card" onclick="window.location.href='student.html?course=BSc'">
+            <div class="course-card-header" style="background:linear-gradient(135deg,#059669,#0d9488)">
+              <div><div class="course-code">BSc</div><div class="course-duration">3 Years · 6 Semesters</div></div>
+              <span style="font-size:36px;opacity:0.5">🔬</span>
+            </div>
+            <div class="course-card-body">
+              <div class="course-name">Bachelor of Science</div>
+              <div class="course-desc">Mathematics, Physics, Chemistry, Statistics, and Electronics.</div>
+              <div class="course-tags"><span class="tag">Mathematics</span><span class="tag">Physics</span><span class="tag">Chemistry</span></div>
+              <div class="course-card-footer"><div class="card-meta"><span>📝 Notes</span><span>📄 Papers</span><span>📋 Syllabus</span></div><span style="color:var(--text3)">→</span></div>
+            </div>
+          </div>
+
+          <div class="course-card" onclick="window.location.href='student.html?course=BCom'">
+            <div class="course-card-header" style="background:linear-gradient(135deg,#7c3aed,#9333ea)">
+              <div><div class="course-code">BCom</div><div class="course-duration">3 Years · 6 Semesters</div></div>
+              <span style="font-size:36px;opacity:0.5">💼</span>
+            </div>
+            <div class="course-card-body">
+              <div class="course-name">Bachelor of Commerce</div>
+              <div class="course-desc">Accountancy, economics, taxation, auditing, and financial markets.</div>
+              <div class="course-tags"><span class="tag">Accountancy</span><span class="tag">Economics</span><span class="tag">Taxation</span></div>
+              <div class="course-card-footer"><div class="card-meta"><span>📝 Notes</span><span>📄 Papers</span><span>📋 Syllabus</span></div><span style="color:var(--text3)">→</span></div>
+            </div>
+          </div>
+
+          <div class="course-card" onclick="window.location.href='student.html?course=BBA'">
+            <div class="course-card-header" style="background:linear-gradient(135deg,#d97706,#f59e0b)">
+              <div><div class="course-code">BBA</div><div class="course-duration">3 Years · 6 Semesters</div></div>
+              <span style="font-size:36px;opacity:0.5">📊</span>
+            </div>
+            <div class="course-card-body">
+              <div class="course-name">Bachelor of Business Administration</div>
+              <div class="course-desc">Management, marketing, finance, HR, and business strategy.</div>
+              <div class="course-tags"><span class="tag">Management</span><span class="tag">Marketing</span><span class="tag">Finance</span></div>
+              <div class="course-card-footer"><div class="card-meta"><span>📝 Notes</span><span>📄 Papers</span><span>📋 Syllabus</span></div><span style="color:var(--text3)">→</span></div>
+            </div>
+          </div>
+
+          <div class="course-card" onclick="window.location.href='student.html?course=BA'">
+            <div class="course-card-header" style="background:linear-gradient(135deg,#db2777,#e11d48)">
+              <div><div class="course-code">BA</div><div class="course-duration">3 Years · 6 Semesters</div></div>
+              <span style="font-size:36px;opacity:0.5">📜</span>
+            </div>
+            <div class="course-card-body">
+              <div class="course-name">Bachelor of Arts</div>
+              <div class="course-desc">History, political science, literature, sociology, and philosophy.</div>
+              <div class="course-tags"><span class="tag">History</span><span class="tag">Pol. Science</span><span class="tag">Sociology</span></div>
+              <div class="course-card-footer"><div class="card-meta"><span>📝 Notes</span><span>📄 Papers</span><span>📋 Syllabus</span></div><span style="color:var(--text3)">→</span></div>
+            </div>
+          </div>
+
+          <div class="course-card" onclick="window.location.href='student.html?course=MSc'">
+            <div class="course-card-header" style="background:linear-gradient(135deg,#0f766e,#0d9488)">
+              <div><div class="course-code">MSc</div><div class="course-duration">2 Years · 4 Semesters</div></div>
+              <span style="font-size:36px;opacity:0.5">🧪</span>
+            </div>
+            <div class="course-card-body">
+              <div class="course-name">Master of Science</div>
+              <div class="course-desc">Advanced sciences including research methodology, specialization in physics, chemistry, or maths.</div>
+              <div class="course-tags"><span class="tag">Research</span><span class="tag">Advanced Physics</span><span class="tag">Chemistry</span></div>
+              <div class="course-card-footer"><div class="card-meta"><span>📝 Notes</span><span>📄 Papers</span><span>📋 Syllabus</span></div><span style="color:var(--text3)">→</span></div>
+            </div>
+          </div>
+
+          <div class="course-card" onclick="window.location.href='student.html?course=MCom'">
+            <div class="course-card-header" style="background:linear-gradient(135deg,#5b21b6,#7c3aed)">
+              <div><div class="course-code">MCom</div><div class="course-duration">2 Years · 4 Semesters</div></div>
+              <span style="font-size:36px;opacity:0.5">📈</span>
+            </div>
+            <div class="course-card-body">
+              <div class="course-name">Master of Commerce</div>
+              <div class="course-desc">Advanced commerce, financial management, corporate governance, and business research.</div>
+              <div class="course-tags"><span class="tag">Finance</span><span class="tag">Corporate Law</span><span class="tag">Research</span></div>
+              <div class="course-card-footer"><div class="card-meta"><span>📝 Notes</span><span>📄 Papers</span><span>📋 Syllabus</span></div><span style="color:var(--text3)">→</span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { requireAuth, firebaseLogout } from "./js/auth-guard.js";
+
+  document.addEventListener("DOMContentLoaded", async function () {
+
+    /* Check if logged in */
+    var session = await requireAuth();
+
+    /* Show user info in sidebar */
+    document.getElementById("userName").textContent    = session.name;
+    document.getElementById("userRole").textContent    = session.role;
+    document.getElementById("userAvatar").textContent  = session.name.charAt(0).toUpperCase();
+    document.getElementById("welcomeName").textContent = session.name.split(" ")[0];
+
+    /* Show Teacher Panel link if user is teacher or admin */
+    if (session.role === "teacher" || session.role === "admin") {
+      document.getElementById("teacherNavItem").style.display = "flex";
+    }
+
+    /* Logout */
+    document.getElementById("logoutBtn").addEventListener("click", firebaseLogout);
+
+    /* Mobile sidebar */
+    var sidebar = document.getElementById("sidebar");
+    var overlay = document.getElementById("sidebarOverlay");
+    document.getElementById("menuBtn").addEventListener("click",      function () { sidebar.classList.add("open");    overlay.classList.add("show"); });
+    document.getElementById("sidebarClose").addEventListener("click", function () { sidebar.classList.remove("open"); overlay.classList.remove("show"); });
+    overlay.addEventListener("click", function () { sidebar.classList.remove("open"); overlay.classList.remove("show"); });
+
+  });
+</script>
+</body>
+</html>
