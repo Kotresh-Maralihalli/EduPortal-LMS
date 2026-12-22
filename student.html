@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!--
+  student.html — Student study material browser
+  Students can view, filter, and download PDFs uploaded by the teacher.
+  Also shows the Notice Board from Firestore.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Materials — EduPortal LMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📚</div>
+      <div>
+        <div class="logo-text">EduPortal</div>
+        <div class="logo-sub">LMS</div>
+      </div>
+      <button class="sidebar-close-btn" id="sidebarClose">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item" onclick="window.location.href='dashboard.html'">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item active">
+        <span class="nav-icon">📂</span> Study Materials
+      </div>
+      <!-- Teacher Panel link shown only for teacher/admin users by JS -->
+      <div class="nav-item" id="teacherNavItem" style="display:none" onclick="window.location.href='teacher.html'">
+        <span class="nav-icon">🏫</span> Teacher Panel
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="user-name" id="userName">Loading…</div>
+          <div class="user-role" id="userRole">student</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════ MAIN CONTENT ══════════ -->
+  <div class="main-content">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <button class="hamburger-btn" id="menuBtn">☰</button>
+      <div style="flex:1">
+        <div class="topbar-title">Study Materials</div>
+        <div class="topbar-sub">Browse notes, syllabus, and question papers</div>
+      </div>
+    </div>
+
+    <!-- Page body -->
+    <div class="page-body">
+
+      <!-- Page header with filters -->
+      <div class="page-header">
+        <h2>📂 Study Materials</h2>
+        <p>Select your course and semester, then browse notes, syllabus, and question papers.</p>
+
+        <!-- Filter bar — Course + Semester + Search -->
+        <div class="filter-row">
+
+          <!-- Course filter -->
+          <div class="filter-item">
+            <label style="font-size:0.8rem;color:var(--text2);margin-bottom:6px;display:block">
+              Filter by Course
+            </label>
+            <select class="filter-select" id="courseFilter">
+              <option value="">All Courses</option>
+              <option value="BCA">BCA</option>
+              <option value="BSc">BSc</option>
+              <option value="BCom">BCom</option>
+              <option value="BBA">BBA</option>
+              <option value="BA">BA</option>
+              <option value="MSc">MSc</option>
+              <option value="MCom">MCom</option>
+            </select>
+          </div>
+
+          <!-- Semester filter -->
+          <div class="filter-item">
+            <label style="font-size:0.8rem;color:var(--text2);margin-bottom:6px;display:block">
+              Filter by Semester
+            </label>
+            <select class="filter-select" id="semesterFilter">
+              <option value="">All Semesters</option>
+              <option value="Semester 1">Semester 1</option>
+              <option value="Semester 2">Semester 2</option>
+              <option value="Semester 3">Semester 3</option>
+              <option value="Semester 4">Semester 4</option>
+              <option value="Semester 5">Semester 5</option>
+              <option value="Semester 6">Semester 6</option>
+            </select>
+          </div>
+
+          <!-- Search box -->
+          <div class="filter-item" style="flex:1">
+            <label style="font-size:0.8rem;color:var(--text2);margin-bottom:6px;display:block">
+              Search
+            </label>
+            <div class="search-bar-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="search" class="search-input" id="searchInput"
+                placeholder="Search by title or subject…" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══════════ TABS ══════════ -->
+      <div style="padding:0 28px;border-bottom:1px solid var(--border)">
+        <div class="tabs-wrapper" style="border-bottom:none;padding:16px 0 0">
+          <button class="tab-btn active" data-tab="notes">📝 Study Notes</button>
+          <button class="tab-btn"        data-tab="syllabus">📋 Syllabus</button>
+          <button class="tab-btn"        data-tab="papers">📄 Question Papers</button>
+          <button class="tab-btn"        data-tab="notices">📢 Notice Board</button>
+        </div>
+      </div>
+
+      <!-- ══════════ TAB PANELS ══════════ -->
+
+      <!-- ── Notes ── -->
+      <div class="tab-panel active" id="panel-notes">
+        <div class="content-inner">
+          <div id="notesList">
+            <div class="list-loading">Loading study notes…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Syllabus ── -->
+      <div class="tab-panel" id="panel-syllabus">
+        <div class="content-inner">
+          <div id="syllabusList">
+            <div class="list-loading">Loading syllabus…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Question Papers ── -->
+      <div class="tab-panel" id="panel-papers">
+        <div class="content-inner">
+          <div id="papersList">
+            <div class="list-loading">Loading question papers…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Notice Board ── -->
+      <div class="tab-panel" id="panel-notices">
+        <div class="content-inner">
+          <p style="color:var(--text2);font-size:0.875rem;margin-bottom:20px">
+            Latest announcements and notices from the administration.
+          </p>
+          <div id="noticeBoard">
+            <div class="list-loading">Loading notices…</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end .page-body -->
+  </div><!-- end .main-content -->
+</div><!-- end .app-shell -->
+
+<script type="module" src="js/student.js"></script>
+
+<script>
+  /* ── Apply URL query string for pre-selected course and semester ── */
+  document.addEventListener("DOMContentLoaded", function () {
+    var params   = new URLSearchParams(window.location.search);
+    var course   = params.get("course");
+    var semester = params.get("semester");
+
+    if (course) {
+      var selectCourse = document.getElementById("courseFilter");
+      if (selectCourse) selectCourse.value = course;
+    }
+    if (semester) {
+      var selectSem = document.getElementById("semesterFilter");
+      if (selectSem) selectSem.value = semester;
+    }
+  });
+</script>
+</body>
+</html>
